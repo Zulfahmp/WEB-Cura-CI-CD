@@ -1,0 +1,24 @@
+import { test, expect } from "@playwright/test";
+import { HomePage } from "../pages/HomePage";
+import { AppointmentPage } from "../pages/AppointmentPage";
+
+test("TC002 - Booking Appointment Success", async ({ page }, testInfo) => {
+  const loginPage = new HomePage(page, testInfo);
+  const appointmentPage = new AppointmentPage(page, testInfo);
+
+  // Login
+  await loginPage.Login("John Doe", "ThisIsNotAPassword");
+
+  // Booking Appointment
+  await appointmentPage.bookAppointment(
+    "25/12/2026",
+    "Automation testing using Playwright",
+  );
+
+  // Assertion
+  await expect(
+    page.getByRole("heading", {
+      name: "Appointment Confirmation",
+    }),
+  ).toBeVisible();
+});
