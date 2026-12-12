@@ -32,6 +32,7 @@ export class HomePage {
     await this.usernameInput.fill(username);
     await this.passwordInput.fill(password);
     await this.loginButton.click();
+    await this.page.waitForTimeout(2000);
     await SS.screenshot(
       this.page,
       screenshotPaths,
@@ -58,7 +59,6 @@ export class SS {
     fileName: string,
   ): Promise<void> {
     const shot = `test-results/step-screenshots/${fileName}.png`;
-
     await page.screenshot({ path: shot });
     screenshotPaths.push(shot);
   }
