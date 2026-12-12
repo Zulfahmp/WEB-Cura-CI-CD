@@ -29,11 +29,14 @@ export default defineConfig({
     // baseURL: 'http://localhost:3000',
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
-    trace: "on-first-retry",
-    headless: !process.env.CI,
     baseURL: "https://katalon-demo-cura.herokuapp.com/",
     browserName: "chromium",
-    screenshot: "only-on-failure",
+
+    trace: "on",
+    actionTimeout: 0,
+    ignoreHTTPSErrors: true,
+    video: "on",
+    screenshot: "on",
   },
 
   /* Configure projects for major browsers */
