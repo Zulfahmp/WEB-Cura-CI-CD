@@ -33,7 +33,7 @@ const { data, error } = await resend.emails.send({
   to: [process.env.EMAIL_TO],
   subject: "Playwright Automation Test Report",
   html: `
-    <h2>Selamat Malama, CURA Healthcare Automation Report</h2>
+    <h2>CURA Healthcare Automation Report</h2>
     <p>Playwright automation testing telah selesai.</p>
     <p>Silakan periksa PDF report yang terlampir.</p>
     <p>Regards,<br>QA Automation</p>
