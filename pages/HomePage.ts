@@ -41,7 +41,7 @@ export class HomePage {
 
     await combineScreenshotsToPdf(
       screenshotPaths,
-      "test-results/report/Login.pdf",
+      `test-results/report/Login.pdf`,
       {
         testName: this.testInfo.title,
         status: this.testInfo.status ?? "unknown",
@@ -59,6 +59,7 @@ export class SS {
     fileName: string,
   ): Promise<void> {
     const shot = `test-results/step-screenshots/${fileName}.png`;
+
     await page.screenshot({ path: shot });
     screenshotPaths.push(shot);
   }
