@@ -66,6 +66,17 @@ export class AppointmentPage {
       screenshotPaths,
       "After Click Button Book Appointment",
     );
+
+    await combineScreenshotsToPdf(
+      screenshotPaths,
+      "test-results/report/Appointment.pdf",
+      {
+        testName: this.testInfo.title,
+        status: this.testInfo.status ?? "unknown",
+        startTime: testStart,
+        environment: "UAT",
+      },
+    );
   }
 }
 

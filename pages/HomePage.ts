@@ -23,6 +23,7 @@ export class HomePage {
   }
 
   async Login(username: string, password: string) {
+    const testStart = new Date();
     const screenshotPaths: string[] = [];
     await this.page.goto("/");
     await SS.screenshot(this.page, screenshotPaths, "Open Web");
@@ -38,6 +39,17 @@ export class HomePage {
       this.page,
       screenshotPaths,
       "Fill Username and Password",
+    );
+
+    await combineScreenshotsToPdf(
+      screenshotPaths,
+      `test-results/report/Login.pdf`,
+      {
+        testName: this.testInfo.title,
+        status: this.testInfo.status ?? "unknown",
+        startTime: testStart,
+        environment: "UAT",
+      },
     );
   }
 }

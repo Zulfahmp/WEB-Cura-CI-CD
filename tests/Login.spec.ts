@@ -9,15 +9,4 @@ test("TC001 - Login Success", async ({ page }, testInfo) => {
   const screenshotPaths: string[] = [];
 
   await loginPage.Login("John Doe", "ThisIsNotAPassword");
-
-  await combineScreenshotsToPdf(
-    screenshotPaths,
-    `test-results/report/Login.pdf`,
-    {
-      testName: testInfo.title,
-      status: testInfo.status ?? "unknown",
-      startTime: testStart,
-      environment: "UAT",
-    },
-  );
 });

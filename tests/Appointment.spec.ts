@@ -24,15 +24,4 @@ test("TC002 - Booking Appointment Success", async ({ page }, testInfo) => {
       name: "Appointment Confirmation",
     }),
   ).toBeVisible();
-
-  await combineScreenshotsToPdf(
-    screenshotPaths,
-    "test-results/report/Appointment.pdf",
-    {
-      testName: testInfo.title,
-      status: testInfo.status ?? "unknown",
-      startTime: testStart,
-      environment: "UAT",
-    },
-  );
 });
