@@ -1,27 +1,57 @@
-name: Playwright Tests
+name: Playwright Automation CI
+
 on:
   push:
-    branches: [ main, master ]
+    branches: [main]
   pull_request:
-    branches: [ main, master ]
+    branches: [main]
+  workflow_dispatch:
+
 jobs:
-  test:
-    timeout-minutes: 60
+  playwright-test:
+    name: Run Playwright Tests
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+
     steps:
-    - uses: actions/checkout@v4
-    - uses: actions/setup-node@v4
-      with:
-        node-version: lts/*
-    - name: Install dependencies
-      run: npm ci
-    - name: Install Playwright Browsers
-      run: npx playwright install --with-deps
-    - name: Run Playwright tests
-      run: npx playwright test
-    - uses: actions/upload-artifact@v4
-      if: ${{ !cancelled() }}
-      with:
-        name: playwright-report
-        path: playwright-report/
-        retention-days: 30
+      # 1. Checkout repository
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      # 2. Setup Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # 3. Install dependencies
+      - name: Install Dependencies
+        run: npm ci
+
+      # 4. Install Playwright browsers and dependencies
+      - name: Install Playwright Browsers
+        run: npx playwright install --with-deps
+
+      # 5. Run automation tests
+      - name: Run Playwright Tests
+        run: npx playwright test
+
+      # 6. Upload HTML report
+      - name: Upload Playwright HTML Report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-html-report
+          path: playwright-report/
+          retention-days: 14
+
+      # 7. Upload screenshots, traces, and test results
+      - name: Upload Test Results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-test-results
+          path: test-results/
+          retention-days: 14
+          if-no-files-found: ignore
