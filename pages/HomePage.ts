@@ -9,6 +9,7 @@ export class HomePage {
   readonly passwordInput: Locator;
   readonly loginButton: Locator;
   readonly btnSideMenu: Locator;
+  readonly visitDate: Locator;
 
   constructor(page: Page, testInfo: TestInfo) {
     this.page = page;
@@ -18,10 +19,10 @@ export class HomePage {
     this.passwordInput = page.locator("#txt-password");
     this.loginButton = page.locator("#btn-login");
     this.btnSideMenu = page.locator("i.fa.fa-bars");
+    this.visitDate = page.locator("#txt_visit_date");
   }
 
   async Login(username: string, password: string) {
-    const testStart = new Date();
     const screenshotPaths: string[] = [];
     await this.page.goto("/");
     await SS.screenshot(this.page, screenshotPaths, "Open Web");
@@ -32,22 +33,11 @@ export class HomePage {
     await this.usernameInput.fill(username);
     await this.passwordInput.fill(password);
     await this.loginButton.click();
-    await this.page.waitForTimeout(2000);
+    await this.visitDate.visible();
     await SS.screenshot(
       this.page,
       screenshotPaths,
       "Fill Username and Password",
-    );
-
-    await combineScreenshotsToPdf(
-      screenshotPaths,
-      `test-results/report/Login.pdf`,
-      {
-        testName: this.testInfo.title,
-        status: this.testInfo.status ?? "unknown",
-        startTime: testStart,
-        environment: "UAT",
-      },
     );
   }
 }
