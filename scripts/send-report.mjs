@@ -5,50 +5,122 @@ import path from "node:path";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
-const reportDirectory = "test-results/report";
+const reportDirectory = "test-results";
 
-const reportFiles = ["Login.pdf", "Appointment.pdf"];
+// PDF reports yang ingin dikirim
+const pdfFiles = ["Login.pdf", "Appointment.pdf"];
 
-const attachments = reportFiles
-  .filter((file) => fs.existsSync(path.join(reportDirectory, file)))
+// Mencari semua file berdasarkan ekstensi
+function findFiles(directory, extension) {
+  if (!fs.existsSync(directory)) {
+    return [];
+  }
+
+  const results = [];
+
+  for (const item of fs.readdirSync(directory, {
+    withFileTypes: true,
+  })) {
+    const fullPath = path.join(directory, item.name);
+
+    if (item.isDirectory()) {
+      results.push(...findFiles(fullPath, extension));
+    } else if (item.isFile() && item.name.toLowerCase().endsWith(extension)) {
+      results.push(fullPath);
+    }
+  }
+
+  return results;
+}
+
+// Mengambil PDF
+const pdfAttachments = pdfFiles
+  .map((file) => path.join(reportDirectory, "report", file))
+  .filter((file) => fs.existsSync(file))
   .map((file) => ({
-    filename: file,
-    content: fs.readFileSync(path.join(reportDirectory, file)),
+    filename: path.basename(file),
+    content: fs.readFileSync(file),
+    contentType: "application/pdf",
   }));
 
+// Mengambil seluruh video WebM
+const videoFiles = findFiles(reportDirectory, ".webm");
+
+const videoAttachments = videoFiles.map((file) => ({
+  filename: path.relative(reportDirectory, file).replace(/\\/g, "/"),
+  content: fs.readFileSync(file),
+  contentType: "video/webm",
+}));
+
+// Gabungkan semua attachment
+const attachments = [...pdfAttachments, ...videoAttachments];
+
+// Validasi konfigurasi
 if (
   !process.env.RESEND_API_KEY ||
   !process.env.EMAIL_FROM ||
   !process.env.EMAIL_TO
 ) {
-  throw new Error("Konfigurasi email di .env belum lengkap.");
+  throw new Error("Email configuration is incomplete.");
 }
 
 if (attachments.length === 0) {
-  throw new Error("PDF report tidak ditemukan.");
+  throw new Error("No PDF or video reports found.");
 }
 
+// Hitung total ukuran attachment
+const totalSize = attachments.reduce(
+  (total, file) => total + file.content.length,
+  0,
+);
+
+console.log("PDF files:", pdfAttachments.length);
+console.log("Video files:", videoAttachments.length);
+console.log(
+  "Total attachment size:",
+  (totalSize / 1024 / 1024).toFixed(2),
+  "MB",
+);
+
+if (totalSize > 18 * 1024 * 1024) {
+  console.warn(
+    "Warning: Attachments exceed 18 MB. Some email providers may reject large emails.",
+  );
+}
+
+// Kirim email
 const { data, error } = await resend.emails.send({
   from: process.env.EMAIL_FROM,
   to: [process.env.EMAIL_TO],
   subject: "Playwright Automation Test Report",
   html: `
     <h2>CURA Healthcare Automation Report</h2>
-    <p>Playwright automation testing telah selesai.</p>
-    <p>Silakan periksa PDF report yang terlampir.</p>
+
+    <p>Playwright automation testing has finished.</p>
+
+    <h3>Test Report Attachments</h3>
+
+    <ul>
+      <li>PDF Reports: ${pdfAttachments.length}</li>
+      <li>Video Recordings: ${videoAttachments.length}</li>
+    </ul>
+
+    <p>Please find the reports and video recordings attached.</p>
+
     <p>Regards,<br>QA Automation</p>
   `,
   attachments,
 });
 
 if (error) {
-  console.error("Gagal mengirim email:", error);
+  console.error("Failed to send email:", error);
   process.exit(1);
 }
 
-console.log("Email berhasil dikirim!");
+console.log("Email sent successfully!");
 console.log("Email ID:", data?.id);
+
 console.log(
-  "PDF terlampir:",
+  "Attached files:",
   attachments.map((file) => file.filename),
 );
