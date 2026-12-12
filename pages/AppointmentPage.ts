@@ -35,12 +35,15 @@ export class AppointmentPage {
     await this.facility.selectOption({
       label: "Seoul CURA Healthcare Center",
     });
+    await this.page.waitForTimeout(500);
     await SS.screenshot(this.page, screenshotPaths, "Choose Facility");
 
     await this.readmissionCheckbox.check();
+    await this.page.waitForTimeout(500);
     await SS.screenshot(this.page, screenshotPaths, "Click Checkbox");
 
     await this.medicaidRadio.check();
+    await this.page.waitForTimeout(500);
     await SS.screenshot(
       this.page,
       screenshotPaths,
@@ -50,17 +53,21 @@ export class AppointmentPage {
     await this.visitDate.click();
 
     await this.tanggal.visible();
+    await this.page.waitForTimeout(500);
     await SS.screenshot(this.page, screenshotPaths, "Date Appear");
 
     await this.tanggal.click();
+    await this.page.waitForTimeout(500);
     await SS.screenshot(this.page, screenshotPaths, "Choose Date");
 
     await this.comment.fill(notes);
+    await this.page.waitForTimeout(500);
     await SS.screenshot(this.page, screenshotPaths, "Fill Comment");
 
     await this.bookButton.click();
 
     await this.appointmentConfirmation.visible();
+    await this.page.waitForTimeout(500);
     await SS.screenshot(
       this.page,
       screenshotPaths,

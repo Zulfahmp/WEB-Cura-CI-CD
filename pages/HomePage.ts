@@ -26,15 +26,18 @@ export class HomePage {
     const testStart = new Date();
     const screenshotPaths: string[] = [];
     await this.page.goto("/");
+    await this.page.waitForTimeout(500);
     await SS.screenshot(this.page, screenshotPaths, "Open Web");
 
     await this.makeAppointmentButton.click();
+    await this.page.waitForTimeout(500);
     await SS.screenshot(this.page, screenshotPaths, "Login Page");
 
     await this.usernameInput.fill(username);
     await this.passwordInput.fill(password);
     await this.loginButton.click();
     await this.visitDate.visible();
+    await this.page.waitForTimeout(500);
     await SS.screenshot(
       this.page,
       screenshotPaths,
