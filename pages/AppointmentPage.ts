@@ -78,7 +78,7 @@ export class AppointmentPage {
       screenshotPaths,
       "test-results/report/Appointment.pdf",
       {
-        testName: this.testInfo.title,
+        testName: "Appointment",
         status: this.testInfo.status ?? "unknown",
         startTime: testStart,
         environment: "UAT",

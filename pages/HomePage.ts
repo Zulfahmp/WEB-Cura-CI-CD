@@ -48,7 +48,7 @@ export class HomePage {
       screenshotPaths,
       `test-results/report/Login.pdf`,
       {
-        testName: this.testInfo.title,
+        testName: "Login",
         status: this.testInfo.status ?? "unknown",
         startTime: testStart,
         environment: "UAT",
