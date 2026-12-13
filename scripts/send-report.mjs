@@ -5,6 +5,10 @@ import path from "node:path";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
+const recipients = process.env.EMAIL_TO.split(",")
+  .map((email) => email.trim())
+  .filter(Boolean);
+
 const reportDirectory = "test-results";
 
 // PDF reports yang ingin dikirim
@@ -88,10 +92,12 @@ if (totalSize > 18 * 1024 * 1024) {
   );
 }
 
+console.log("Email recipients:", recipients);
+
 // Kirim email
 const { data, error } = await resend.emails.send({
   from: process.env.EMAIL_FROM,
-  to: [process.env.EMAIL_TO],
+  to: [recipients],
   subject: "Playwright Automation Test Report",
   html: `
     <h2>CURA Healthcare Automation Report</h2>
