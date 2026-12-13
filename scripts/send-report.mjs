@@ -94,39 +94,52 @@ if (totalSize > 18 * 1024 * 1024) {
 
 console.log("Email recipients:", recipients);
 
-// Kirim email
-const { data, error } = await resend.emails.send({
-  from: process.env.EMAIL_FROM,
-  to: [recipients],
-  subject: "Playwright Automation Test Report",
-  html: `
-    <h2>CURA Healthcare Automation Report</h2>
+console.log("Email recipients:", recipients);
 
-    <p>Playwright automation testing has finished.</p>
+// Kirim email satu per satu
+let successCount = 0;
+let failedCount = 0;
 
-    <h3>Test Report Attachments</h3>
+for (const recipient of recipients) {
+  console.log(`Sending email to: ${recipient}`);
 
-    <ul>
-      <li>PDF Reports: ${pdfAttachments.length}</li>
-      <li>Video Recordings: ${videoAttachments.length}</li>
-    </ul>
+  const { data, error } = await resend.emails.send({
+    from: process.env.EMAIL_FROM,
+    to: recipient,
+    subject: "Playwright Automation Test Report",
+    html: `
+      <h2>CURA Healthcare Automation Report</h2>
 
-    <p>Please find the reports and video recordings attached.</p>
+      <p>Playwright automation testing has finished.</p>
 
-    <p>Regards,<br>QA Automation</p>
-  `,
-  attachments,
-});
+      <h3>Test Report Attachments</h3>
 
-if (error) {
-  console.error("Failed to send email:", error);
-  process.exit(1);
+      <ul>
+        <li>PDF Reports: ${pdfAttachments.length}</li>
+        <li>Video Recordings: ${videoAttachments.length}</li>
+      </ul>
+
+      <p>Please find the reports and video recordings attached.</p>
+
+      <p>Regards,<br>QA Automation</p>
+    `,
+    attachments,
+  });
+
+  if (error) {
+    console.error(`Failed to send to ${recipient}:`, error);
+    failedCount++;
+  } else {
+    console.log(`Email sent successfully to: ${recipient}`);
+    console.log("Email ID:", data?.id);
+    successCount++;
+  }
 }
 
-console.log("Email sent successfully!");
-console.log("Email ID:", data?.id);
+console.log("\n===== EMAIL SUMMARY =====");
+console.log("Successful:", successCount);
+console.log("Failed:", failedCount);
 
-console.log(
-  "Attached files:",
-  attachments.map((file) => file.filename),
-);
+if (failedCount > 0) {
+  process.exitCode = 1;
+}
