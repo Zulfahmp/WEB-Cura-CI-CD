@@ -1,4 +1,4 @@
-import { test } from "@playwright/test";
+import { test, expect } from "@playwright/test";
 import { HomePage } from "../pages/HomePage";
 import { AppointmentPage } from "../pages/AppointmentPage";
 
@@ -7,11 +7,18 @@ test("TC003 - E2E Login and Appointment", async ({ page }, testInfo) => {
   const appointmentPage = new AppointmentPage(page, testInfo);
 
   // Step 1: Login
-  await loginPage.Login("John Doe", "ThisIsNotAPassword");
+  await loginPage.Login();
 
   // Step 2: Booking Appointment
   await appointmentPage.bookAppointment(
     "25/12/2026",
     "Automation testing using Playwright",
   );
+
+  // Assertion
+  await expect(
+    page.getByRole("heading", {
+      name: "Appointment Confirmation",
+    }),
+  ).toBeVisible();
 });

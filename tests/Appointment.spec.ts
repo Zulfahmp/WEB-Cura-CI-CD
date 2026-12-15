@@ -10,7 +10,7 @@ test("TC002 - Booking Appointment Success", async ({ page }, testInfo) => {
   const screenshotPaths: string[] = [];
 
   // Login
-  await loginPage.Login("John Doe", "ThisIsNotAPassword");
+  await loginPage.Login();
 
   // Booking Appointment
   await appointmentPage.bookAppointment(

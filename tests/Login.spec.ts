@@ -5,8 +5,5 @@ import { combineScreenshotsToPdf } from "../Helper/ScreenshotsToPdf";
 test("TC001 - Login Success", async ({ page }, testInfo) => {
   const loginPage = new HomePage(page, testInfo);
 
-  const testStart = new Date();
-  const screenshotPaths: string[] = [];
-
-  await loginPage.Login("John Doe", "ThisIsNotAPassword");
+  await loginPage.Login();
 });

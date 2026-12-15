@@ -22,7 +22,10 @@ export class HomePage {
     this.visitDate = page.locator("#txt_visit_date");
   }
 
-  async Login(username: string, password: string) {
+  async Login() {
+    const username = process.env.CURA_USERNAME;
+    const password = process.env.CURA_PASSWORD;
+
     const testStart = new Date();
     const screenshotPaths: string[] = [];
     await this.page.goto("/");
@@ -32,6 +35,10 @@ export class HomePage {
     await this.makeAppointmentButton.click();
     await this.page.waitForTimeout(500);
     await SS.screenshot(this.page, screenshotPaths, "Login Page");
+
+    if (!username || !password) {
+      throw new Error("CURA_USERNAME or CURA_PASSWORD is missing!");
+    }
 
     await this.usernameInput.fill(username);
     await this.passwordInput.fill(password);
